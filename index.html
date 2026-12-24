@@ -57,7 +57,7 @@ h1{font:700 24px/1.15 Roboto,"Open Sans",system-ui,sans-serif;margin:0}h2{font:7
 </head>
 <body>
 <div class="gate" id="gate">
-  <div class="brand"><h1>Portal Educere</h1><div class="sub">Contratos, transferencias, Formulario 29 y liquidaciones</div></div>
+  <div class="brand"><h1>Portal Educere</h1><div class="sub">Contratos, transferencias, Formulario 29, liquidaciones y Previred</div></div>
   <section class="panel">
     <h2>Ingresa tu RUT</h2>
     <p style="margin:0">Verás solo los documentos de los centros de costo que tu administrador te asignó.</p>
@@ -75,7 +75,7 @@ h1{font:700 24px/1.15 Roboto,"Open Sans",system-ui,sans-serif;margin:0}h2{font:7
 <div class="wrap" id="app" hidden>
   <div class="top"><div><h1 id="who"></h1><div class="sub" id="whoSub"></div></div><span><a class="btn" id="lnk" href="#" target="_blank" rel="noopener" style="text-decoration:none"></a> <button class="btn" id="admBtn" type="button" hidden>Administrar accesos</button> <button class="btn" id="out" type="button">Salir</button></span></div>
   <section class="panel" id="adm" hidden><h2 style="margin:0 0 6px;font-size:16px">Administrar accesos</h2><div class="sub">Define quién entra con su RUT y qué centros de costo puede ver. Al terminar pulsa «Generar data.json» y envíame ese archivo para publicarlo: los cambios no se aplican hasta entonces.</div><div id="admList" style="display:flex;flex-direction:column;gap:8px;margin:12px 0"></div><div class="row"><button class="btn" id="admAdd" type="button">+ Agregar persona</button><button class="btn p" id="admGen" type="button">Generar data.json</button></div><div class="msg" id="admMsg" hidden></div></section>
-  <div class="row" id="tabs" hidden><button class="btn p" id="tabD" type="button">Documentos</button><button class="btn" id="tabT" type="button">Transferencias históricas</button><button class="btn" id="tabF" type="button" hidden>Formulario 29</button><button class="btn" id="tabL" type="button" hidden>Liquidaciones</button></div>
+  <div class="row" id="tabs" hidden><button class="btn p" id="tabD" type="button">Documentos</button><button class="btn" id="tabT" type="button">Transferencias históricas</button><button class="btn" id="tabF" type="button" hidden>Formulario 29</button><button class="btn" id="tabL" type="button" hidden>Liquidaciones</button><button class="btn" id="tabP" type="button" hidden>Previred</button></div>
   <div class="wrap" id="docs" style="padding:0;max-width:none">
   <div class="tiles"><div class="tile"><b id="k1"></b><span>centros de costo</span></div><div class="tile"><b id="k2"></b><span>personas</span></div><div class="tile"><b id="k3"></b><span>documentos</span></div></div>
   <section class="panel">
@@ -101,6 +101,17 @@ h1{font:700 24px/1.15 Roboto,"Open Sans",system-ui,sans-serif;margin:0}h2{font:7
       </div>
     </section>
     <div class="grid"><div class="list" id="llist"></div><div class="panel" id="lpanel"><div class="empty">Elige una persona de la lista.</div></div></div>
+  </div>
+  <div class="wrap" id="pvs" style="padding:0;max-width:none" hidden>
+    <section class="panel">
+      <h2 style="margin:0">Certificados de pago Previred · Fundación Estudio para un Hermano</h2><div class="sub">Certificado de pago de cotizaciones previsionales por persona y mes. Información confidencial: solo ves los centros de costo que tu administrador te asignó.</div>
+      <div class="row">
+        <label class="field" style="flex:1 1 260px">Centro de costo<select id="pcc"></select></label>
+        <label class="field" style="flex:1 1 180px">Mes<select id="pper"></select></label>
+        <label class="field" style="flex:2 1 260px">Buscar por RUT o nombre<input id="pq" type="text" autocomplete="off" placeholder="Ej. 10.070.084-0 o Aedo"></label>
+      </div>
+    </section>
+    <div class="grid"><div class="list" id="plist"></div><div class="panel" id="ppanel"><div class="empty">Elige una persona de la lista.</div></div></div>
   </div>
   <div class="wrap" id="tfs" style="padding:0;max-width:none" hidden>
     <section class="panel">
@@ -156,7 +167,7 @@ $('#form').onsubmit=async e=>{e.preventDefault();const m=$('#msg'),r=cleanRut($(
     else{U=u;if(window.LOCAL&&MODE==='A')U.ccs=U.ccs.filter(c=>c.i in LOCAL);U.admin=false;start()}}
   catch(x){m.textContent='No se pudo verificar el acceso. Intenta de nuevo.';m.hidden=false}
   finally{b.disabled=false;b.textContent='Ingresar'}};
-$('#out').onclick=()=>{U=null;F29S=null;TC=null;TSEL=null;$('#tcc').dataset.ok='';for(const k in TI)delete TI[k];for(const k in TS)delete TS[k];IDX={};BUN={};sel=null;$('#app').hidden=true;$('#gate').hidden=false;$('#rut').value='';$('#clave').value='';$('#list').innerHTML='';$('#panel').innerHTML='<div class="empty">Elige una persona de la lista.</div>'};
+$('#out').onclick=()=>{U=null;F29S=null;TC=null;TSEL=null;$('#tcc').dataset.ok='';$('#pcc').dataset.ok='';PSEL=null;for(const k in PI)delete PI[k];for(const k in PS)delete PS[k];for(const k in TI)delete TI[k];for(const k in TS)delete TS[k];IDX={};BUN={};sel=null;$('#app').hidden=true;$('#gate').hidden=false;$('#rut').value='';$('#clave').value='';$('#list').innerHTML='';$('#panel').innerHTML='<div class="empty">Elige una persona de la lista.</div>'};
 
 
 /* ---- administración de accesos ---- */
@@ -289,8 +300,8 @@ function lshow(x){const P=$('#lpanel'),html=lqHtml(x.w,x.r,x.c),nm='Liquidación
 const LIBS={};function loadLib(u,g){return window[g]?Promise.resolve():(LIBS[u]=LIBS[u]||new Promise((ok,no)=>{const s=document.createElement('script');s.src=u;s.onload=ok;s.onerror=no;document.head.appendChild(s)}))}
 function TL(){const a=U.ccs.filter(c=>c.tf);for(const t of(U.to||[]))if(!a.some(c=>c.c===t.c))a.push(t);return a}
 function tscope(){const v=$('#tcc').value;const l=TL();return v==='*'?l:l.filter(c=>c.c===v)}
-function showTab(t){$('#docs').hidden=t!=='D';$('#tfs').hidden=t!=='T';$('#f29s').hidden=t!=='F';$('#lqs').hidden=t!=='L';$('#tabL').className='btn'+(t==='L'?' p':'');if(t==='L')linit();$('#tabF').className='btn'+(t==='F'?' p':'');if(t==='F')f29init();$('#tabD').className='btn'+(t==='D'?' p':'');$('#tabT').className='btn'+(t==='T'?' p':'');if(t==='T')tinit()}
-$('#tabF').onclick=()=>showTab('F');$('#tabL').onclick=()=>showTab('L');$('#tabD').onclick=()=>showTab('D');$('#tabT').onclick=()=>showTab('T');
+function showTab(t){$('#docs').hidden=t!=='D';$('#tfs').hidden=t!=='T';$('#f29s').hidden=t!=='F';$('#lqs').hidden=t!=='L';$('#pvs').hidden=t!=='P';$('#tabP').className='btn'+(t==='P'?' p':'');if(t==='P')pinit();$('#tabL').className='btn'+(t==='L'?' p':'');if(t==='L')linit();$('#tabF').className='btn'+(t==='F'?' p':'');if(t==='F')f29init();$('#tabD').className='btn'+(t==='D'?' p':'');$('#tabT').className='btn'+(t==='T'?' p':'');if(t==='T')tinit()}
+$('#tabP').onclick=()=>showTab('P');$('#tabF').onclick=()=>showTab('F');$('#tabL').onclick=()=>showTab('L');$('#tabD').onclick=()=>showTab('D');$('#tabT').onclick=()=>showTab('T');
 async function tinit(){const l=TL();
   if(!$('#tcc').dataset.ok){$('#tcc').dataset.ok=1;
     $('#tcc').innerHTML=(l.length>1?'<option value="*">Todos mis centros ('+l.length+')</option>':'')+l.map(c=>'<option value="'+esc(c.c)+'">'+esc(c.name)+' · '+c.nt+' transf.</option>').join('');
@@ -317,15 +328,45 @@ function tshow(x){const P=$('#tpanel');
   P.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>act(b,async()=>{const d=x.t[+b.dataset.d];await printPDF(await tfBlob(x.c,d),d.a)},'Preparando…'));
   P.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>act(b,async()=>{const d=x.t[+b.dataset.v];view(await tfBlob(x.c,d),d.a)}))}
 
-function mergeAB(a,b){if(!a&&!b)return null;const u=a||{n:b.n,ccs:[]};if(b){u.n=u.n||b.n;for(const k of['kc','kf','f29','to','lqp','lqf'])if(b[k]!==undefined)u[k]=b[k];for(const bc of b.ccs||[]){const x=u.ccs.find(c=>c.c===bc.c);if(x){for(const k of['tf','ti','nt','lq'])if(bc[k]!==undefined)x[k]=bc[k]}else u.ccs.push({c:bc.c,name:bc.name,k:bc.k,tf:bc.tf,ti:bc.ti,nt:bc.nt,lq:bc.lq,np:0,nd:0})}}u.admin=false;return u}
+/* ---- previred ---- */
+const PI={},PS={};let PSEL=null;
+function PL(){const a=U.ccs.filter(c=>c.pf);for(const t of(U.to||[]))if(t.pf&&!a.some(c=>c.c===t.c))a.push(t);return a}
+function getPI(c){return PI[c.c]||(PI[c.c]=(async()=>{const r=await fx('data/'+c.pi);if(!r.ok)throw new Error('x');return JSON.parse(new TextDecoder().decode(await open(b64((await r.text()).trim()),c.k)))})())}
+async function getPS(c){if(PS[c.c])return PS[c.c];const r=await fx('data/'+c.pf);if(!r.ok)throw new Error('x');return PS[c.c]=await inflate(new Uint8Array(await open(b64((await r.text()).trim()),c.k)))}
+async function pBlob(c,m){const st=await getPS(c);return new Blob([st.subarray(m.o,m.o+m.l)],{type:'application/pdf'})}
+function pscope(){const v=$('#pcc').value,l=PL();return v==='*'?l:l.filter(c=>c.c===v)}
+function pinit(){const l=PL();
+  if(!$('#pcc').dataset.ok){$('#pcc').dataset.ok=1;
+    $('#pcc').innerHTML=(l.length>1?'<option value="*">Todos mis centros ('+l.length+')</option>':'')+l.map(c=>'<option value="'+esc(c.c)+'">'+esc(c.name)+' · '+c.pn+' cert.</option>').join('');
+    $('#pper').innerHTML='<option value="">Todos los meses</option>'+(U.pvp||[]).slice().reverse().map(m=>'<option value="'+m+'">'+mlabel(m)+'</option>').join('')}
+  prender()}
+$('#pcc').onchange=()=>{PSEL=null;prender()};$('#pper').onchange=()=>{PSEL=null;prender()};$('#pq').oninput=prender;
+async function prender(){const L=$('#plist'),per=$('#pper').value;L.innerHTML='<div class="empty">Cargando…</div>';
+  const q=$('#pq').value.trim(),qr=cleanRut(q).toLowerCase(),qn=q.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');let ppl=[];
+  try{const sc=pscope(),ixs=await Promise.all(sc.map(getPI));for(let k=0;k<sc.length;k++){const c=sc[k];
+    ixs[k].p.forEach(p=>{const m=p.m.filter(x=>!per||x.p===per);if(!m.length)return;
+      if(q&&!(qr&&cleanRut(p.r).toLowerCase().includes(qr))&&!p.n.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').includes(qn))return;ppl.push({c,r:p.r,name:p.n,m})})}}
+  catch(e){L.innerHTML='<div class="empty">No se pudo cargar la información.</div>';return}
+  ppl.sort((a,b)=>a.name.localeCompare(b.name,'es'));
+  const key=x=>x.c.c+'|'+x.r;
+  L.innerHTML=ppl.slice(0,250).map(x=>'<div class="item'+(PSEL===key(x)?' on':'')+'" data-k="'+esc(key(x))+'"><span class="n">'+x.m.length+'</span><b>'+esc(x.r)+'</b><small>'+esc(x.name)+'</small></div>').join('')+(ppl.length>250?'<div class="empty">Refina la búsqueda para ver más…</div>':'')||'<div class="empty">Sin certificados para este filtro.</div>';
+  L.querySelectorAll('.item').forEach(e=>e.onclick=()=>{PSEL=e.dataset.k;L.querySelectorAll('.item').forEach(i=>i.classList.toggle('on',i===e));pshow(ppl.find(x=>key(x)===PSEL))});
+  if(PSEL){const x=ppl.find(x=>key(x)===PSEL);if(x)pshow(x)}}
+function pshow(x){const P=$('#ppanel'),ms=x.m.slice().sort((a,b)=>b.p.localeCompare(a.p));
+  P.innerHTML='<h2 style="margin:0">'+esc(x.r)+' · '+esc(x.name)+'</h2><div class="sub">'+ms.length+' certificado(s) de pago Previred</div>'
+   +ms.map((d,i)=>'<div class="doc"><div class="ico">PDF</div><div class="t"><b>Previred '+mlabel(d.p)+'</b><small>'+fmtB(d.l)+'</small></div><div class="acts"><button class="btn sm" data-v="'+i+'" type="button">Ver</button><button class="btn sm p" data-d="'+i+'" type="button">Imprimir</button></div></div>').join('');
+  P.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>act(b,async()=>{const d=ms[+b.dataset.d];await printPDF(await pBlob(x.c,d),d.a)},'Preparando…'));
+  P.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>act(b,async()=>{const d=ms[+b.dataset.v];view(await pBlob(x.c,d),d.a)}))}
+
+function mergeAB(a,b){if(!a&&!b)return null;const u=a||{n:b.n,ccs:[]};if(b){u.n=u.n||b.n;for(const k of['kc','kf','f29','to','lqp','lqf','pvp'])if(b[k]!==undefined)u[k]=b[k];for(const bc of b.ccs||[]){const x=u.ccs.find(c=>c.c===bc.c);if(x){for(const k of['tf','ti','nt','lq','pf','pi','pn'])if(bc[k]!==undefined)x[k]=bc[k]}else u.ccs.push({c:bc.c,name:bc.name,k:bc.k,tf:bc.tf,ti:bc.ti,nt:bc.nt,lq:bc.lq,pf:bc.pf,pi:bc.pi,pn:bc.pn,np:0,nd:0})}}u.admin=false;return u}
 const CCA=()=>MODE==='C'?U.ccs.filter(c=>c.i):U.ccs;
 function start(){$('#lnk').href=OTHER;if(window.LOCAL||MODE==='C')$('#lnk').hidden=true;const hasT=TL().length>0,hasF=!!U.f29,hasL=LL().length>0;
-  if(MODE==='B'){$('#tabD').hidden=true;$('#tabs').hidden=false;$('#tabT').hidden=!hasT;$('#tabF').hidden=!hasF;$('#tabL').hidden=!hasL;showTab(hasT?'T':'F');$('#lnk').hidden=false}
-  else if(MODE==='C'){const hasD=CCA().length>0;$('#tabs').hidden=false;$('#tabD').hidden=!hasD;$('#tabT').hidden=!hasT;$('#tabF').hidden=!hasF;$('#tabL').hidden=!hasL;showTab(hasD?'D':hasT?'T':hasF?'F':'L')}
+  if(MODE==='B'){$('#tabD').hidden=true;$('#tabs').hidden=false;$('#tabT').hidden=!hasT;$('#tabF').hidden=!hasF;$('#tabL').hidden=!hasL;$('#tabP').hidden=!PL().length;showTab(hasT?'T':'F');$('#lnk').hidden=false}
+  else if(MODE==='C'){const hasD=CCA().length>0;$('#tabs').hidden=false;$('#tabD').hidden=!hasD;$('#tabT').hidden=!hasT;$('#tabF').hidden=!hasF;$('#tabL').hidden=!hasL;$('#tabP').hidden=!PL().length;showTab(hasD?'D':hasT?'T':hasF?'F':'L')}
   else{$('#tabs').hidden=true;showTab('D');$('#lnk').hidden=false}
   $('#adm').hidden=true;$('#admBtn').hidden=!U.admin||MODE==='B';$('#gate').hidden=true;$('#app').hidden=false;$('#who').textContent=U.n||'Bienvenido/a';
   const np=CCA().reduce((t,c)=>t+(c.np||0),0),nd=CCA().reduce((t,c)=>t+(c.nd||0),0);
-  $('#whoSub').textContent=MODE==='B'?'Transferencias, Formulario 29 y liquidaciones':MODE==='C'?'Contratos, transferencias, Formulario 29 y liquidaciones':'Acceso a '+CCA().length+(CCA().length===1?' centro de costo':' centros de costo');
+  $('#whoSub').textContent=MODE==='B'?'Transferencias, Formulario 29, liquidaciones y Previred':MODE==='C'?'Contratos, transferencias, Formulario 29, liquidaciones y Previred':'Acceso a '+CCA().length+(CCA().length===1?' centro de costo':' centros de costo');
   $('#k1').textContent=CCA().length;$('#k2').textContent=np;$('#k3').textContent=nd;
   const am=$('#amsg');am.hidden=CCA().length>0||MODE==='B'||MODE==='C';am.textContent='Tu RUT está registrado, pero todavía no tienes centros de costo asignados. Consulta a tu administrador.';
   $('#cc').innerHTML=(CCA().length>1?'<option value="*">Todos mis centros ('+CCA().length+')</option>':'')+CCA().map(c=>'<option value="'+esc(c.c)+'">'+esc(c.name)+' · '+c.np+' pers.</option>').join('');
