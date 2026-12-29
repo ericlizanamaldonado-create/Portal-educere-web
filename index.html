@@ -200,7 +200,7 @@ $('#admGen').onclick=e=>act(e.target,async()=>{const m=$('#admMsg'),d=await load
   if(!AU.some(u=>u.admin&&u.activo!==false)){m.textContent='Debe quedar al menos un administrador activo.';m.hidden=false;return}
   for(const u of AU){if(u.activo===false)continue;const r=cleanRut(u.rut);if(!validRut(r)){errs.push('RUT no válido: '+u.rut);continue}
     const all=u.admin||(u.ccs||[]).includes('TODOS'),ccs=U.ccs.filter(c=>all||c.c==='COMUN'||(u.ccs||[]).includes(c.c));
-    const sx=U.ccs.find(c=>c.c==='SINCC'),rec={n:u.nombre||'',ccs,kc:U.kc,kf:U.kf,f29:U.f29,to:sx?[{c:sx.c,name:sx.name,k:sx.k,tf:sx.tf,ti:sx.ti,nt:sx.nt}]:(U.to||[])};if(u.admin){rec.admin=true;if(U.pf)rec.pf=U.pf;rec.users=AU.map(x=>({rut:cleanRut(x.rut)||x.rut,nombre:x.nombre||'',clave:x.clave||'',ccs:x.admin?['TODOS']:(x.ccs||[]),activo:x.activo!==false,admin:!!x.admin}))}
+    const sx=U.ccs.find(c=>c.c==='SINCC'),rec={n:u.nombre||'',ccs,kc:U.kc,kf:U.kf,f29:U.f29,to:sx?[{c:sx.c,name:sx.name,k:sx.k,tf:sx.tf,ti:sx.ti,nt:sx.nt}]:(U.to||[])};if(U.pf)rec.pf=U.pf;if(u.admin){rec.admin=true;rec.users=AU.map(x=>({rut:cleanRut(x.rut)||x.rut,nombre:x.nombre||'',clave:x.clave||'',ccs:x.admin?['TODOS']:(x.ccs||[]),activo:x.activo!==false,admin:!!x.admin}))}
     const base=await S.importKey('raw',enc.encode(r+(u.clave?'|'+u.clave:'')),'PBKDF2',false,['deriveBits']);
     const bits=await S.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:b64(d.salt),iterations:d.iter},base,256);
     const hk=await S.importKey('raw',bits,{name:'HMAC',hash:'SHA-256'},false,['sign']);
@@ -311,7 +311,7 @@ function pfrender(){if(!PF)return;const E=$('#pfe').value,T=$('#pft').value,A=$(
   rows.sort((a,b)=>b.f.localeCompare(a.f)||a.n.localeCompare(b.n));
   const fd=f=>{const[y,m,d]=f.split('-');return d+'-'+m+'-20'+y},np=rows.filter(r=>r.e==='P').length,nc=rows.length-np,pe=new Set(rows.map(r=>r.r)).size;
   const dt=PF.asof?PF.asof.split('-').reverse().join('-'):'';
-  $('#pfsub').textContent='Actualizado al '+dt+' · fuente: Nubox · solo visible para administradores';
+  $('#pfsub').textContent='Actualizado al '+dt+' · fuente: Nubox';
   $('#pfk').innerHTML='<b>'+rows.length+'</b> documentos de <b>'+pe+'</b> personas · <b style="color:var(--warn)">'+np+' pendientes de firma</b> · '+nc+' creados';
   const th='padding:6px 8px;text-align:left;border-bottom:2px solid var(--line);position:sticky;top:0;background:var(--sf)',td='padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:top';
   $('#pft_t').innerHTML='<tr><th style="'+th+'">Creado el</th><th style="'+th+'">Estado</th><th style="'+th+'">Documento</th><th style="'+th+'">Colaborador</th><th style="'+th+'">Centro</th></tr>'
