@@ -199,7 +199,7 @@ $('#admBtn').onclick=()=>{$('#adm').hidden=!$('#adm').hidden;if(!$('#adm').hidde
 $('#admGen').onclick=e=>act(e.target,async()=>{const m=$('#admMsg'),d=await loadData(),clients={},errs=[];
   if(!AU.some(u=>u.admin&&u.activo!==false)){m.textContent='Debe quedar al menos un administrador activo.';m.hidden=false;return}
   for(const u of AU){if(u.activo===false)continue;const r=cleanRut(u.rut);if(!validRut(r)){errs.push('RUT no válido: '+u.rut);continue}
-    const all=u.admin||(u.ccs||[]).includes('TODOS'),ccs=U.ccs.filter(c=>all||(u.ccs||[]).includes(c.c));
+    const all=u.admin||(u.ccs||[]).includes('TODOS'),ccs=U.ccs.filter(c=>all||c.c==='COMUN'||(u.ccs||[]).includes(c.c));
     const sx=U.ccs.find(c=>c.c==='SINCC'),rec={n:u.nombre||'',ccs,kc:U.kc,kf:U.kf,f29:U.f29,to:sx?[{c:sx.c,name:sx.name,k:sx.k,tf:sx.tf,ti:sx.ti,nt:sx.nt}]:(U.to||[])};if(u.admin){rec.admin=true;if(U.pf)rec.pf=U.pf;rec.users=AU.map(x=>({rut:cleanRut(x.rut)||x.rut,nombre:x.nombre||'',clave:x.clave||'',ccs:x.admin?['TODOS']:(x.ccs||[]),activo:x.activo!==false,admin:!!x.admin}))}
     const base=await S.importKey('raw',enc.encode(r+(u.clave?'|'+u.clave:'')),'PBKDF2',false,['deriveBits']);
     const bits=await S.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:b64(d.salt),iterations:d.iter},base,256);
